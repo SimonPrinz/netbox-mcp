@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/SimonPrinz/netbox-mcp/compare/v1.4.0...v1.5.0) (2026-12-10)
+
+
+### Features
+
+* update NetBox OpenAPI spec to 4.7.7 ([#15](https://github.com/SimonPrinz/netbox-mcp/issues/15)) ([746966d](https://github.com/SimonPrinz/netbox-mcp/commit/746966d296d8a7fedc988232d8bb11c666927cab))
+
 ## [1.4.0](https://github.com/SimonPrinz/netbox-mcp/compare/v1.3.0...v1.4.0) (2026-11-28)
 
 

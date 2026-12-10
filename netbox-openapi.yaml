@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: NetBox REST API
-  version: 4.7.6 (4.7)
+  version: 4.7.7-rc1 (4.7)
   license:
     name: Apache v2 License
 paths:
@@ -148093,6 +148093,57 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/plugins/ndx/catalog/{ndx_id}/match/:
+    get:
+      operationId: plugins_ndx_catalog_match_retrieve
+      description: |-
+        Search and read the NDX catalog before importing.
+
+        Proxies the NDX API through the instance's token, so API clients can find
+        ``ndx_id`` values to pass to ``import/``.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: path
+        name: ndx_id
+        schema:
+          type: string
+        description: '"<vendor_slug>/<slug>", as passed to import/'
+        required: true
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      - in: query
+        name: target_id
+        schema:
+          type: integer
+        description: Preview linking to this existing type instead of the automatic
+          match
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/plugins/ndx/enrichments/:
     get:
       operationId: plugins_ndx_enrichments_list
@@ -148941,7 +148992,7 @@ paths:
   /api/plugins/ndx/import-records/:
     get:
       operationId: plugins_ndx_import_records_list
-      description: Get a list of NDX Import Record objects.
+      description: Get a list of NDX Imported Type objects.
       parameters:
       - in: query
         name: brief
@@ -149139,6 +149190,118 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: match_method
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__empty
+        schema:
+          type: boolean
+      - in: query
+        name: match_method__ic
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__ie
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__iew
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__iregex
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__isw
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__n
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__nic
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__nie
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__niew
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__nisw
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
+      - in: query
+        name: match_method__regex
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: f1d60d39ceebc462
+        explode: true
+        style: form
       - in: query
         name: modified_by_request
         schema:
@@ -149445,6 +149608,11 @@ paths:
         explode: true
         style: form
       - in: query
+        name: needs_review
+        schema:
+          type: boolean
+        description: Has fields that differ from NDX and are not pinned
+      - in: query
         name: object_id
         schema:
           type: array
@@ -149614,7 +149782,7 @@ paths:
           description: ''
     post:
       operationId: plugins_ndx_import_records_create
-      description: Post a list of NDX Import Record objects.
+      description: Post a list of NDX Imported Type objects.
       tags:
       - plugins
       requestBody:
@@ -149622,17 +149790,17 @@ paths:
           application/json:
             schema:
               oneOf:
-              - $ref: '#/components/schemas/NDXImportRecordRequest'
+              - $ref: '#/components/schemas/WritableNDXImportRecordRequest'
               - type: array
                 items:
-                  $ref: '#/components/schemas/NDXImportRecordRequest'
+                  $ref: '#/components/schemas/WritableNDXImportRecordRequest'
           multipart/form-data:
             schema:
               oneOf:
-              - $ref: '#/components/schemas/NDXImportRecordRequest'
+              - $ref: '#/components/schemas/WritableNDXImportRecordRequest'
               - type: array
                 items:
-                  $ref: '#/components/schemas/NDXImportRecordRequest'
+                  $ref: '#/components/schemas/WritableNDXImportRecordRequest'
         required: true
       security:
       - cookieAuth: []
@@ -149663,7 +149831,7 @@ paths:
             of the objects specified. No objects were created.
     put:
       operationId: plugins_ndx_import_records_bulk_update
-      description: Put a list of NDX Import Record objects.
+      description: Put a list of NDX Imported Type objects.
       tags:
       - plugins
       requestBody:
@@ -149707,7 +149875,7 @@ paths:
             the modifications specified. No objects were modified.
     patch:
       operationId: plugins_ndx_import_records_bulk_partial_update
-      description: Patch a list of NDX Import Record objects.
+      description: Patch a list of NDX Imported Type objects.
       tags:
       - plugins
       requestBody:
@@ -149751,7 +149919,7 @@ paths:
             the modifications specified. No objects were modified.
     delete:
       operationId: plugins_ndx_import_records_bulk_destroy
-      description: Delete a list of NDX Import Record objects.
+      description: Delete a list of NDX Imported Type objects.
       tags:
       - plugins
       requestBody:
@@ -149799,7 +149967,7 @@ paths:
   /api/plugins/ndx/import-records/{id}/:
     get:
       operationId: plugins_ndx_import_records_retrieve
-      description: Get a NDX Import Record object.
+      description: Get a NDX Imported Type object.
       parameters:
       - in: query
         name: brief
@@ -149817,7 +149985,7 @@ paths:
         schema:
           type: integer
           format: int64
-        description: A unique integer value identifying this NDX Import Record.
+        description: A unique integer value identifying this NDX Imported Type.
         required: true
       - in: query
         name: omit
@@ -149839,14 +150007,14 @@ paths:
           description: ''
     put:
       operationId: plugins_ndx_import_records_update
-      description: Put a NDX Import Record object.
+      description: Put a NDX Imported Type object.
       parameters:
       - in: path
         name: id
         schema:
           type: integer
           format: int64
-        description: A unique integer value identifying this NDX Import Record.
+        description: A unique integer value identifying this NDX Imported Type.
         required: true
       tags:
       - plugins
@@ -149854,10 +150022,10 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NDXImportRecordRequest'
+              $ref: '#/components/schemas/WritableNDXImportRecordRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/NDXImportRecordRequest'
+              $ref: '#/components/schemas/WritableNDXImportRecordRequest'
         required: true
       security:
       - cookieAuth: []
@@ -149871,14 +150039,14 @@ paths:
           description: ''
     patch:
       operationId: plugins_ndx_import_records_partial_update
-      description: Patch a NDX Import Record object.
+      description: Patch a NDX Imported Type object.
       parameters:
       - in: path
         name: id
         schema:
           type: integer
           format: int64
-        description: A unique integer value identifying this NDX Import Record.
+        description: A unique integer value identifying this NDX Imported Type.
         required: true
       tags:
       - plugins
@@ -149886,10 +150054,10 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedNDXImportRecordRequest'
+              $ref: '#/components/schemas/PatchedWritableNDXImportRecordRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedNDXImportRecordRequest'
+              $ref: '#/components/schemas/PatchedWritableNDXImportRecordRequest'
       security:
       - cookieAuth: []
       - tokenAuth: []
@@ -149902,14 +150070,7087 @@ paths:
           description: ''
     delete:
       operationId: plugins_ndx_import_records_destroy
-      description: Delete a NDX Import Record object.
+      description: Delete a NDX Imported Type object.
       parameters:
       - in: path
         name: id
         schema:
           type: integer
           format: int64
-        description: A unique integer value identifying this NDX Import Record.
+        description: A unique integer value identifying this NDX Imported Type.
+        required: true
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/plugins/ndx/import-records/{id}/apply-ndx-values/:
+    post:
+      operationId: plugins_ndx_import_records_apply_ndx_values_create
+      description: |-
+        Write the catalog values NDX last imported onto the linked type and
+        hand those fields back to NDX (the UI's "Use NDX value").
+
+        ``fields`` lists managed field names; omitted, every field that differs
+        from the catalog is applied.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this NDX Imported Type.
+        required: true
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fields:
+                  type: array
+                  items:
+                    type: string
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NDXImportRecord'
+          description: ''
+  /api/plugins/ndx/linkable/device-types/:
+    get:
+      operationId: plugins_ndx_linkable_device_types_list
+      description: Get a list of device type objects.
+      parameters:
+      - in: query
+        name: airflow
+        schema:
+          type: string
+          x-spec-enum-id: 11cb3d363b41ba9e
+          nullable: true
+          enum:
+          - bottom-to-top
+          - front-to-rear
+          - left-to-right
+          - mixed
+          - 'null'
+          - passive
+          - rear-to-front
+          - rear-to-side
+          - right-to-left
+          - side-to-rear
+          - top-to-bottom
+        description: |-
+          * `front-to-rear` - Front to rear
+          * `rear-to-front` - Rear to front
+          * `left-to-right` - Left to right
+          * `right-to-left` - Right to left
+          * `side-to-rear` - Side to rear
+          * `rear-to-side` - Rear to side
+          * `bottom-to-top` - Bottom to top
+          * `top-to-bottom` - Top to bottom
+          * `passive` - Passive
+          * `mixed` - Mixed
+      - in: query
+        name: airflow__empty
+        schema:
+          type: boolean
+      - in: query
+        name: airflow__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__n
+        schema:
+          type: string
+          x-spec-enum-id: 11cb3d363b41ba9e
+          nullable: true
+          enum:
+          - bottom-to-top
+          - front-to-rear
+          - left-to-right
+          - mixed
+          - 'null'
+          - passive
+          - rear-to-front
+          - rear-to-side
+          - right-to-left
+          - side-to-rear
+          - top-to-bottom
+        description: |-
+          * `front-to-rear` - Front to rear
+          * `rear-to-front` - Rear to front
+          * `left-to-right` - Left to right
+          * `right-to-left` - Right to left
+          * `side-to-rear` - Side to rear
+          * `rear-to-side` - Rear to side
+          * `bottom-to-top` - Bottom to top
+          * `top-to-bottom` - Top to bottom
+          * `passive` - Passive
+          * `mixed` - Mixed
+      - in: query
+        name: airflow__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: console_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: console_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_ports
+        schema:
+          type: boolean
+        description: Has console ports
+      - in: query
+        name: console_server_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: console_server_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_ports
+        schema:
+          type: boolean
+        description: Has console server ports
+      - in: query
+        name: cooling_intake_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_intake_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method
+        schema:
+          type: string
+          x-spec-enum-id: fff5375d415a4fdc
+          nullable: true
+          enum:
+          - air
+          - hybrid
+          - immersion
+          - liquid
+          - 'null'
+        description: |-
+          * `air` - Air
+          * `liquid` - Liquid
+          * `hybrid` - Hybrid
+          * `immersion` - Immersion
+      - in: query
+        name: cooling_method__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_method__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__n
+        schema:
+          type: string
+          x-spec-enum-id: fff5375d415a4fdc
+          nullable: true
+          enum:
+          - air
+          - hybrid
+          - immersion
+          - liquid
+          - 'null'
+        description: |-
+          * `air` - Air
+          * `liquid` - Liquid
+          * `hybrid` - Hybrid
+          * `immersion` - Immersion
+      - in: query
+        name: cooling_method__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_outflow_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: created
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__empty
+        schema:
+          type: boolean
+      - in: query
+        name: created__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: default_platform
+        schema:
+          type: array
+          items:
+            type: string
+        description: Default platform (slug)
+        explode: true
+        style: form
+      - in: query
+        name: default_platform__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Default platform (slug)
+        explode: true
+        style: form
+      - in: query
+        name: default_platform_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Default platform (ID)
+        explode: true
+        style: form
+      - in: query
+        name: default_platform_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Default platform (ID)
+        explode: true
+        style: form
+      - in: query
+        name: description
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__empty
+        schema:
+          type: boolean
+      - in: query
+        name: description__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: device_bay_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_bay_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: device_bay_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_bay_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_bay_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_bay_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_bay_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_bays
+        schema:
+          type: boolean
+        description: Has device bays
+      - in: query
+        name: device_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: device_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: device_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__empty
+        schema:
+          type: boolean
+      - in: query
+        name: end_of_life__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: exclude_from_utilization
+        schema:
+          type: boolean
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: query
+        name: front_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: front_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: has_front_image
+        schema:
+          type: boolean
+        description: Has a front image
+      - in: query
+        name: has_rear_image
+        schema:
+          type: boolean
+        description: Has a rear image
+      - in: query
+        name: id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__empty
+        schema:
+          type: boolean
+      - in: query
+        name: id__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: interface_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interfaces
+        schema:
+          type: boolean
+        description: Has interfaces
+      - in: query
+        name: inventory_item_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: inventory_item_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: inventory_item_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: inventory_item_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: inventory_item_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: inventory_item_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: inventory_item_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: inventory_items
+        schema:
+          type: boolean
+        description: Has inventory items
+      - in: query
+        name: is_full_depth
+        schema:
+          type: boolean
+      - in: query
+        name: last_updated
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__empty
+        schema:
+          type: boolean
+      - in: query
+        name: last_updated__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: manufacturer
+        schema:
+          type: array
+          items:
+            type: string
+        description: Manufacturer (slug)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Manufacturer (slug)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: model
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__empty
+        schema:
+          type: boolean
+      - in: query
+        name: model__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: modified_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: module_bay_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: module_bay_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bays
+        schema:
+          type: boolean
+        description: Has module bays
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: owner
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner Group (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner Group (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Owner Group (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Owner Group (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Owner (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Owner (ID)
+        explode: true
+        style: form
+      - in: query
+        name: part_number
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__empty
+        schema:
+          type: boolean
+      - in: query
+        name: part_number__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: pass_through_ports
+        schema:
+          type: boolean
+        description: Has pass-through ports
+      - in: query
+        name: power_outlet_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: power_outlet_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlets
+        schema:
+          type: boolean
+        description: Has power outlets
+      - in: query
+        name: power_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: power_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_ports
+        schema:
+          type: boolean
+        description: Has power ports
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search
+      - in: query
+        name: rear_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: rear_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: slug
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__empty
+        schema:
+          type: boolean
+      - in: query
+        name: slug__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - name: start
+        required: false
+        in: query
+        description: 'Cursor-based pagination: return results with pk >= start, ordered
+          by pk. Mutually exclusive with offset.'
+        schema:
+          type: integer
+      - in: query
+        name: subdevice_role
+        schema:
+          type: string
+          x-spec-enum-id: 65a61d5e1deb4a24
+          nullable: true
+          title: Parent/child status
+          enum:
+          - child
+          - 'null'
+          - parent
+        description: |-
+          Parent devices house child devices in device bays. Leave blank if this device type is neither a parent nor a child.
+
+          * `parent` - Parent
+          * `child` - Child
+      - in: query
+        name: subdevice_role__empty
+        schema:
+          type: boolean
+      - in: query
+        name: subdevice_role__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__n
+        schema:
+          type: string
+          x-spec-enum-id: 65a61d5e1deb4a24
+          nullable: true
+          title: Parent/child status
+          enum:
+          - child
+          - 'null'
+          - parent
+        description: |-
+          Parent devices house child devices in device bays. Leave blank if this device type is neither a parent nor a child.
+
+          * `parent` - Parent
+          * `child` - Child
+      - in: query
+        name: subdevice_role__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: subdevice_role__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__any
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__any
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: u_height
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: u_height__empty
+        schema:
+          type: boolean
+      - in: query
+        name: u_height__gt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: u_height__gte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: u_height__lt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: u_height__lte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: u_height__n
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: updated_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: weight
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__empty
+        schema:
+          type: boolean
+      - in: query
+        name: weight__gt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__gte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__lt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__lte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__n
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit
+        schema:
+          type: string
+          x-spec-enum-id: 2235ce3f404afbc0
+          nullable: true
+          enum:
+          - g
+          - kg
+          - lb
+          - 'null'
+          - oz
+        description: |-
+          * `kg` - Kilograms
+          * `g` - Grams
+          * `lb` - Pounds
+          * `oz` - Ounces
+      - in: query
+        name: weight_unit__empty
+        schema:
+          type: boolean
+      - in: query
+        name: weight_unit__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__n
+        schema:
+          type: string
+          x-spec-enum-id: 2235ce3f404afbc0
+          nullable: true
+          enum:
+          - g
+          - kg
+          - lb
+          - 'null'
+          - oz
+        description: |-
+          * `kg` - Kilograms
+          * `g` - Grams
+          * `lb` - Pounds
+          * `oz` - Ounces
+      - in: query
+        name: weight_unit__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDeviceTypeList'
+          description: ''
+  /api/plugins/ndx/linkable/device-types/{id}/:
+    get:
+      operationId: plugins_ndx_linkable_device_types_retrieve
+      description: Get a device type object.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this device type.
+        required: true
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceType'
+          description: ''
+  /api/plugins/ndx/linkable/module-types/:
+    get:
+      operationId: plugins_ndx_linkable_module_types_list
+      description: Get a list of module type objects.
+      parameters:
+      - in: query
+        name: airflow
+        schema:
+          type: string
+          x-spec-enum-id: 5ad4e700c656b09d
+          nullable: true
+          enum:
+          - front-to-rear
+          - left-to-right
+          - 'null'
+          - passive
+          - rear-to-front
+          - right-to-left
+          - side-to-rear
+        description: |-
+          * `front-to-rear` - Front to rear
+          * `rear-to-front` - Rear to front
+          * `left-to-right` - Left to right
+          * `right-to-left` - Right to left
+          * `side-to-rear` - Side to rear
+          * `passive` - Passive
+      - in: query
+        name: airflow__empty
+        schema:
+          type: boolean
+      - in: query
+        name: airflow__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__n
+        schema:
+          type: string
+          x-spec-enum-id: 5ad4e700c656b09d
+          nullable: true
+          enum:
+          - front-to-rear
+          - left-to-right
+          - 'null'
+          - passive
+          - rear-to-front
+          - right-to-left
+          - side-to-rear
+        description: |-
+          * `front-to-rear` - Front to rear
+          * `rear-to-front` - Rear to front
+          * `left-to-right` - Left to right
+          * `right-to-left` - Right to left
+          * `side-to-rear` - Side to rear
+          * `passive` - Passive
+      - in: query
+        name: airflow__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: airflow__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: console_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: console_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_ports
+        schema:
+          type: boolean
+        description: Has console ports
+      - in: query
+        name: console_server_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: console_server_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: console_server_ports
+        schema:
+          type: boolean
+        description: Has console server ports
+      - in: query
+        name: cooling_intake_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_intake_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_intake_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method
+        schema:
+          type: string
+          x-spec-enum-id: fff5375d415a4fdc
+          nullable: true
+          enum:
+          - air
+          - hybrid
+          - immersion
+          - liquid
+          - 'null'
+        description: |-
+          * `air` - Air
+          * `liquid` - Liquid
+          * `hybrid` - Hybrid
+          * `immersion` - Immersion
+      - in: query
+        name: cooling_method__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_method__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__n
+        schema:
+          type: string
+          x-spec-enum-id: fff5375d415a4fdc
+          nullable: true
+          enum:
+          - air
+          - hybrid
+          - immersion
+          - liquid
+          - 'null'
+        description: |-
+          * `air` - Air
+          * `liquid` - Liquid
+          * `hybrid` - Hybrid
+          * `immersion` - Immersion
+      - in: query
+        name: cooling_method__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_method__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_outflow_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: cooling_outflow_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: created
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__empty
+        schema:
+          type: boolean
+      - in: query
+        name: created__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: description
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__empty
+        schema:
+          type: boolean
+      - in: query
+        name: description__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__empty
+        schema:
+          type: boolean
+      - in: query
+        name: end_of_life__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: end_of_life__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date
+        explode: true
+        style: form
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: query
+        name: front_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: front_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: front_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__empty
+        schema:
+          type: boolean
+      - in: query
+        name: id__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: interface_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interface_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: interfaces
+        schema:
+          type: boolean
+        description: Has interfaces
+      - in: query
+        name: last_updated
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__empty
+        schema:
+          type: boolean
+      - in: query
+        name: last_updated__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: manufacturer
+        schema:
+          type: array
+          items:
+            type: string
+        description: Manufacturer (slug)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Manufacturer (slug)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: model
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__empty
+        schema:
+          type: boolean
+      - in: query
+        name: model__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: modified_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: module_bay_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: module_bay_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_type
+        schema:
+          type: array
+          items:
+            type: string
+        description: Module bay type (slug)
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_type__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Module bay type (slug)
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_type_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Module bay type (ID)
+        explode: true
+        style: form
+      - in: query
+        name: module_bay_type_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Module bay type (ID)
+        explode: true
+        style: form
+      - in: query
+        name: module_bays
+        schema:
+          type: boolean
+        description: Has module bays
+      - in: query
+        name: module_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: module_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: module_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: owner
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner Group (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner Group (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Owner Group (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Owner Group (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Owner (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Owner (ID)
+        explode: true
+        style: form
+      - in: query
+        name: part_number
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__empty
+        schema:
+          type: boolean
+      - in: query
+        name: part_number__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: part_number__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: pass_through_ports
+        schema:
+          type: boolean
+        description: Has pass-through ports
+      - in: query
+        name: power_outlet_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: power_outlet_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlet_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_outlets
+        schema:
+          type: boolean
+        description: Has power outlets
+      - in: query
+        name: power_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: power_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: power_ports
+        schema:
+          type: boolean
+        description: Has power ports
+      - in: query
+        name: profile
+        schema:
+          type: array
+          items:
+            type: string
+        description: Profile (name)
+        explode: true
+        style: form
+      - in: query
+        name: profile__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Profile (name)
+        explode: true
+        style: form
+      - in: query
+        name: profile_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Profile (ID)
+        explode: true
+        style: form
+      - in: query
+        name: profile_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Profile (ID)
+        explode: true
+        style: form
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search
+      - in: query
+        name: rear_port_template_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: rear_port_template_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rear_port_template_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - name: start
+        required: false
+        in: query
+        description: 'Cursor-based pagination: return results with pk >= start, ordered
+          by pk. Mutually exclusive with offset.'
+        schema:
+          type: integer
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__any
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__any
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: updated_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: weight
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__empty
+        schema:
+          type: boolean
+      - in: query
+        name: weight__gt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__gte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__lt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__lte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__n
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit
+        schema:
+          type: string
+          x-spec-enum-id: 2235ce3f404afbc0
+          nullable: true
+          enum:
+          - g
+          - kg
+          - lb
+          - 'null'
+          - oz
+        description: |-
+          * `kg` - Kilograms
+          * `g` - Grams
+          * `lb` - Pounds
+          * `oz` - Ounces
+      - in: query
+        name: weight_unit__empty
+        schema:
+          type: boolean
+      - in: query
+        name: weight_unit__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__n
+        schema:
+          type: string
+          x-spec-enum-id: 2235ce3f404afbc0
+          nullable: true
+          enum:
+          - g
+          - kg
+          - lb
+          - 'null'
+          - oz
+        description: |-
+          * `kg` - Kilograms
+          * `g` - Grams
+          * `lb` - Pounds
+          * `oz` - Ounces
+      - in: query
+        name: weight_unit__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedModuleTypeList'
+          description: ''
+  /api/plugins/ndx/linkable/module-types/{id}/:
+    get:
+      operationId: plugins_ndx_linkable_module_types_retrieve
+      description: Get a module type object.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this module type.
+        required: true
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleType'
+          description: ''
+  /api/plugins/ndx/linkable/rack-types/:
+    get:
+      operationId: plugins_ndx_linkable_rack_types_list
+      description: Get a list of rack type objects.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: cooling_capability
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_capability__ic
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__ie
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__iew
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__iregex
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__isw
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__n
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__nic
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__nie
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__niew
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__nisw
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capability__regex
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: ebb8b6ef659d4888
+            nullable: true
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capacity
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capacity__empty
+        schema:
+          type: boolean
+      - in: query
+        name: cooling_capacity__gt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capacity__gte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capacity__lt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capacity__lte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: cooling_capacity__n
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: created
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__empty
+        schema:
+          type: boolean
+      - in: query
+        name: created__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: desc_units
+        schema:
+          type: boolean
+      - in: query
+        name: description
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__empty
+        schema:
+          type: boolean
+      - in: query
+        name: description__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: description__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: query
+        name: form_factor
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__empty
+        schema:
+          type: boolean
+      - in: query
+        name: form_factor__ic
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__ie
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__iew
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__iregex
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__isw
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__n
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__nic
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__nie
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__niew
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__nisw
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: form_factor__regex
+        schema:
+          type: array
+          items:
+            type: string
+            x-spec-enum-id: 8a902fde21d48841
+        explode: true
+        style: form
+      - in: query
+        name: id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__empty
+        schema:
+          type: boolean
+      - in: query
+        name: id__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: last_updated
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__empty
+        schema:
+          type: boolean
+      - in: query
+        name: last_updated__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: manufacturer
+        schema:
+          type: array
+          items:
+            type: string
+        description: Manufacturer (slug)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Manufacturer (slug)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: max_weight
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: max_weight__empty
+        schema:
+          type: boolean
+      - in: query
+        name: max_weight__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: max_weight__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: max_weight__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: max_weight__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: max_weight__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: model
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__empty
+        schema:
+          type: boolean
+      - in: query
+        name: model__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: model__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: modified_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: mounting_depth
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: mounting_depth__empty
+        schema:
+          type: boolean
+      - in: query
+        name: mounting_depth__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: mounting_depth__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: mounting_depth__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: mounting_depth__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: mounting_depth__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: outer_depth
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_depth__empty
+        schema:
+          type: boolean
+      - in: query
+        name: outer_depth__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_depth__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_depth__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_depth__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_depth__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_height
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_height__empty
+        schema:
+          type: boolean
+      - in: query
+        name: outer_height__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_height__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_height__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_height__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_height__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit
+        schema:
+          type: string
+          x-spec-enum-id: 3d701848b66312c3
+          nullable: true
+          enum:
+          - in
+          - mm
+          - 'null'
+        description: |-
+          * `mm` - Millimeters
+          * `in` - Inches
+      - in: query
+        name: outer_unit__empty
+        schema:
+          type: boolean
+      - in: query
+        name: outer_unit__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__n
+        schema:
+          type: string
+          x-spec-enum-id: 3d701848b66312c3
+          nullable: true
+          enum:
+          - in
+          - mm
+          - 'null'
+        description: |-
+          * `mm` - Millimeters
+          * `in` - Inches
+      - in: query
+        name: outer_unit__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_unit__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: outer_width
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_width__empty
+        schema:
+          type: boolean
+      - in: query
+        name: outer_width__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_width__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_width__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_width__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: outer_width__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: owner
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner Group (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group__n
+        schema:
+          type: array
+          items:
+            type: string
+        description: Owner Group (name)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Owner Group (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_group_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Owner Group (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Owner (ID)
+        explode: true
+        style: form
+      - in: query
+        name: owner_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+            nullable: true
+        description: Owner (ID)
+        explode: true
+        style: form
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search
+      - in: query
+        name: rack_count
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rack_count__empty
+        schema:
+          type: boolean
+      - in: query
+        name: rack_count__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rack_count__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rack_count__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rack_count__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: rack_count__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: slug
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__empty
+        schema:
+          type: boolean
+      - in: query
+        name: slug__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: slug__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - name: start
+        required: false
+        in: query
+        description: 'Cursor-based pagination: return results with pk >= start, ordered
+          by pk. Mutually exclusive with offset.'
+        schema:
+          type: integer
+      - in: query
+        name: starting_unit
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: starting_unit__empty
+        schema:
+          type: boolean
+      - in: query
+        name: starting_unit__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: starting_unit__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: starting_unit__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: starting_unit__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: starting_unit__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__any
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__any
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: u_height
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: u_height__empty
+        schema:
+          type: boolean
+      - in: query
+        name: u_height__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: u_height__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: u_height__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: u_height__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: u_height__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int32
+        explode: true
+        style: form
+      - in: query
+        name: updated_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: weight
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__empty
+        schema:
+          type: boolean
+      - in: query
+        name: weight__gt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__gte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__lt
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__lte
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight__n
+        schema:
+          type: array
+          items:
+            type: number
+            format: double
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit
+        schema:
+          type: string
+          x-spec-enum-id: 2235ce3f404afbc0
+          nullable: true
+          enum:
+          - g
+          - kg
+          - lb
+          - 'null'
+          - oz
+        description: |-
+          * `kg` - Kilograms
+          * `g` - Grams
+          * `lb` - Pounds
+          * `oz` - Ounces
+      - in: query
+        name: weight_unit__empty
+        schema:
+          type: boolean
+      - in: query
+        name: weight_unit__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__n
+        schema:
+          type: string
+          x-spec-enum-id: 2235ce3f404afbc0
+          nullable: true
+          enum:
+          - g
+          - kg
+          - lb
+          - 'null'
+          - oz
+        description: |-
+          * `kg` - Kilograms
+          * `g` - Grams
+          * `lb` - Pounds
+          * `oz` - Ounces
+      - in: query
+        name: weight_unit__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: weight_unit__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: width
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__ic
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__ie
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__iew
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__iregex
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__isw
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__n
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__nic
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__nie
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__niew
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__nisw
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      - in: query
+        name: width__regex
+        schema:
+          type: array
+          items:
+            type: integer
+            x-spec-enum-id: 9b322795f297a9c3
+        description: Rail-to-rail width
+        explode: true
+        style: form
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRackTypeList'
+          description: ''
+  /api/plugins/ndx/linkable/rack-types/{id}/:
+    get:
+      operationId: plugins_ndx_linkable_rack_types_retrieve
+      description: Get a rack type object.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this rack type.
+        required: true
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RackType'
+          description: ''
+  /api/plugins/ndx/manufacturer-maps/:
+    get:
+      operationId: plugins_ndx_manufacturer_maps_list
+      description: Get a list of NDX Manufacturer Mapping objects.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: created
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__empty
+        schema:
+          type: boolean
+      - in: query
+        name: created__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: created_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: query
+        name: id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__empty
+        schema:
+          type: boolean
+      - in: query
+        name: id__gt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__gte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lt
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__lte
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: last_updated
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__empty
+        schema:
+          type: boolean
+      - in: query
+        name: last_updated__gt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__gte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lt
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__lte
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - in: query
+        name: last_updated__n
+        schema:
+          type: array
+          items:
+            type: string
+            format: date-time
+        explode: true
+        style: form
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: manufacturer_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: manufacturer_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        description: Manufacturer (ID)
+        explode: true
+        style: form
+      - in: query
+        name: modified_by_request
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: ndx_manufacturer
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__empty
+        schema:
+          type: boolean
+      - in: query
+        name: ndx_manufacturer__ic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__ie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__iew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__iregex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__isw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__nic
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__nie
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__niew
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__nisw
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: ndx_manufacturer__regex
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search
+      - name: start
+        required: false
+        in: query
+        description: 'Cursor-based pagination: return results with pk >= start, ordered
+          by pk. Mutually exclusive with offset.'
+        schema:
+          type: integer
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__any
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag__n
+        schema:
+          type: array
+          items:
+            type: string
+        explode: true
+        style: form
+      - in: query
+        name: tag_id
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__any
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: tag_id__n
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        explode: true
+        style: form
+      - in: query
+        name: updated_by_request
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNDXManufacturerMapList'
+          description: ''
+    post:
+      operationId: plugins_ndx_manufacturer_maps_create
+      description: Post a list of NDX Manufacturer Mapping objects.
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/NDXManufacturerMapRequest'
+              - type: array
+                items:
+                  $ref: '#/components/schemas/NDXManufacturerMapRequest'
+          multipart/form-data:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/NDXManufacturerMapRequest'
+              - type: array
+                items:
+                  $ref: '#/components/schemas/NDXManufacturerMapRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NDXManufacturerMap'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  additionalProperties: {}
+                - $ref: '#/components/schemas/BulkOperationError'
+          description: 'The object could not be created. Where a list was submitted,
+            no objects were created: a bulk creation is an all-or-none operation.'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: The requesting user is not permitted to create one or more
+            of the objects specified. No objects were created.
+    put:
+      operationId: plugins_ndx_manufacturer_maps_bulk_update
+      description: Put a list of NDX Manufacturer Mapping objects.
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/BulkNDXManufacturerMapRequest'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/BulkNDXManufacturerMapRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NDXManufacturerMap'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: 'One or more of the objects specified could not be updated.
+            No objects were modified: a bulk update is an all-or-none operation.'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: The requesting user is not permitted to apply one or more of
+            the modifications specified. No objects were modified.
+    patch:
+      operationId: plugins_ndx_manufacturer_maps_bulk_partial_update
+      description: Patch a list of NDX Manufacturer Mapping objects.
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/PatchedBulkNDXManufacturerMapRequest'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/PatchedBulkNDXManufacturerMapRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NDXManufacturerMap'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: 'One or more of the objects specified could not be updated.
+            No objects were modified: a bulk update is an all-or-none operation.'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: The requesting user is not permitted to apply one or more of
+            the modifications specified. No objects were modified.
+    delete:
+      operationId: plugins_ndx_manufacturer_maps_bulk_destroy
+      description: Delete a list of NDX Manufacturer Mapping objects.
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/NDXManufacturerMapRequest'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/NDXManufacturerMapRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: The request was malformed, one or more of the objects specified
+            could not be found, or the deletion of one of them was prevented by a
+            protection rule. No objects were deleted.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: The requesting user is not permitted to delete one or more
+            of the objects specified. No objects were deleted.
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkOperationError'
+          description: 'One or more of the objects specified could not be deleted,
+            because a dependent object prevents it. No objects were deleted: a bulk
+            deletion is an all-or-none operation.'
+  /api/plugins/ndx/manufacturer-maps/{id}/:
+    get:
+      operationId: plugins_ndx_manufacturer_maps_retrieve
+      description: Get a NDX Manufacturer Mapping object.
+      parameters:
+      - in: query
+        name: brief
+        schema:
+          type: boolean
+        description: Return only brief fields for each object.
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to include in the response. Example:
+          `fields=id,name`.'
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this NDX Manufacturer Mapping.
+        required: true
+      - in: query
+        name: omit
+        schema:
+          type: string
+        description: 'Comma-separated list of fields to exclude from the response.
+          Example: `omit=description,tags`.'
+      tags:
+      - plugins
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NDXManufacturerMap'
+          description: ''
+    put:
+      operationId: plugins_ndx_manufacturer_maps_update
+      description: Put a NDX Manufacturer Mapping object.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this NDX Manufacturer Mapping.
+        required: true
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NDXManufacturerMapRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NDXManufacturerMapRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NDXManufacturerMap'
+          description: ''
+    patch:
+      operationId: plugins_ndx_manufacturer_maps_partial_update
+      description: Patch a NDX Manufacturer Mapping object.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this NDX Manufacturer Mapping.
+        required: true
+      tags:
+      - plugins
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNDXManufacturerMapRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNDXManufacturerMapRequest'
+      security:
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NDXManufacturerMap'
+          description: ''
+    delete:
+      operationId: plugins_ndx_manufacturer_maps_destroy
+      description: Delete a NDX Manufacturer Mapping object.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          format: int64
+        description: A unique integer value identifying this NDX Manufacturer Mapping.
         required: true
       tags:
       - plugins
@@ -200878,6 +208119,13 @@ components:
           maxLength: 20
         update_available:
           type: boolean
+        pinned_fields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: Fields NDX never writes. Must be fields NDX manages on this
+            type.
         tags:
           type: array
           items:
@@ -200891,6 +208139,35 @@ components:
       - ndx_manufacturer
       - ndx_model
       - ndx_vendor_slug
+    BulkNDXManufacturerMapRequest:
+      type: object
+      description: Adds support for custom fields and tags.
+      properties:
+        id:
+          type: integer
+          maximum: 9223372036854775807
+          format: int64
+        ndx_manufacturer:
+          type: string
+          minLength: 1
+          description: Manufacturer name as the NDX catalog spells it
+          maxLength: 100
+        manufacturer:
+          oneOf:
+          - type: integer
+            format: int64
+          - $ref: '#/components/schemas/BriefManufacturerRequest'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedTagRequest'
+        custom_fields:
+          type: object
+          additionalProperties: {}
+      required:
+      - id
+      - manufacturer
+      - ndx_manufacturer
     BulkNotificationGroupRequest:
       type: object
       description: |-
@@ -225740,6 +233017,52 @@ components:
           readOnly: true
         update_available:
           type: boolean
+        match_method:
+          type: object
+          properties:
+            value:
+              enum:
+              - created
+              - exact
+              - name
+              - part_number
+              - model_is_part_number
+              - slug
+              - manual
+              - legacy
+              type: string
+              description: |-
+                * `created` - Created by NDX
+                * `exact` - Same model name
+                * `name` - Model name (ignoring case and spacing)
+                * `part_number` - Part number
+                * `model_is_part_number` - Model name is the part number
+                * `slug` - Slug
+                * `manual` - Linked manually
+                * `legacy` - Imported before match tracking
+              x-spec-enum-id: f1d60d39ceebc462
+            label:
+              type: string
+              enum:
+              - Created by NDX
+              - Same model name
+              - Model name (ignoring case and spacing)
+              - Part number
+              - Model name is the part number
+              - Slug
+              - Linked manually
+              - Imported before match tracking
+          readOnly: true
+        ndx_values:
+          readOnly: true
+        pinned_fields:
+          type: array
+          items:
+            type: string
+          description: Fields NDX never writes. Must be fields NDX manages on this
+            type.
+        conflicts:
+          readOnly: true
         enrichment:
           allOf:
           - $ref: '#/components/schemas/NDXEnrichment'
@@ -225762,6 +233085,7 @@ components:
           readOnly: true
           nullable: true
       required:
+      - conflicts
       - created
       - display
       - display_url
@@ -225770,9 +233094,11 @@ components:
       - id
       - last_synced
       - last_updated
+      - match_method
       - ndx_id
       - ndx_manufacturer
       - ndx_model
+      - ndx_values
       - ndx_vendor_slug
       - object
       - object_id
@@ -225810,6 +233136,13 @@ components:
           maxLength: 20
         update_available:
           type: boolean
+        pinned_fields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: Fields NDX never writes. Must be fields NDX manages on this
+            type.
         tags:
           type: array
           items:
@@ -225822,6 +233155,81 @@ components:
       - ndx_manufacturer
       - ndx_model
       - ndx_vendor_slug
+    NDXManufacturerMap:
+      type: object
+      description: Adds support for custom fields and tags.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          format: int64
+        url:
+          type: string
+          format: uri
+          readOnly: true
+        display_url:
+          type: string
+          format: uri
+          readOnly: true
+        display:
+          type: string
+          readOnly: true
+        ndx_manufacturer:
+          type: string
+          description: Manufacturer name as the NDX catalog spells it
+          maxLength: 100
+        manufacturer:
+          $ref: '#/components/schemas/BriefManufacturer'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedTag'
+        custom_fields:
+          type: object
+          additionalProperties: {}
+        created:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        last_updated:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created
+      - display
+      - display_url
+      - id
+      - last_updated
+      - manufacturer
+      - ndx_manufacturer
+      - url
+    NDXManufacturerMapRequest:
+      type: object
+      description: Adds support for custom fields and tags.
+      properties:
+        ndx_manufacturer:
+          type: string
+          minLength: 1
+          description: Manufacturer name as the NDX catalog spells it
+          maxLength: 100
+        manufacturer:
+          oneOf:
+          - type: integer
+            format: int64
+          - $ref: '#/components/schemas/BriefManufacturerRequest'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedTagRequest'
+        custom_fields:
+          type: object
+          additionalProperties: {}
+      required:
+      - manufacturer
+      - ndx_manufacturer
     NDXProvenance:
       type: object
       properties:
@@ -229605,6 +237013,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/NDXImportRecord'
+    PaginatedNDXManufacturerMapList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NDXManufacturerMap'
     PaginatedNotificationGroupList:
       type: object
       required:
@@ -238968,6 +246399,40 @@ components:
           maxLength: 20
         update_available:
           type: boolean
+        pinned_fields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: Fields NDX never writes. Must be fields NDX manages on this
+            type.
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedTagRequest'
+        custom_fields:
+          type: object
+          additionalProperties: {}
+      required:
+      - id
+    PatchedBulkNDXManufacturerMapRequest:
+      type: object
+      description: Adds support for custom fields and tags.
+      properties:
+        id:
+          type: integer
+          maximum: 9223372036854775807
+          format: int64
+        ndx_manufacturer:
+          type: string
+          minLength: 1
+          description: Manufacturer name as the NDX catalog spells it
+          maxLength: 100
+        manufacturer:
+          oneOf:
+          - type: integer
+            format: int64
+          - $ref: '#/components/schemas/BriefManufacturerRequest'
         tags:
           type: array
           items:
@@ -245675,38 +253140,20 @@ components:
         custom_fields:
           type: object
           additionalProperties: {}
-    PatchedNDXImportRecordRequest:
+    PatchedNDXManufacturerMapRequest:
       type: object
       description: Adds support for custom fields and tags.
       properties:
-        ndx_id:
-          type: string
-          minLength: 1
-          description: Stable NDX identifier ({vendor_slug}/{slug})
-          maxLength: 255
         ndx_manufacturer:
           type: string
           minLength: 1
-          maxLength: 255
-        ndx_model:
-          type: string
-          minLength: 1
-          maxLength: 255
-        ndx_vendor_slug:
-          type: string
-          minLength: 1
+          description: Manufacturer name as the NDX catalog spells it
           maxLength: 100
-        ndx_version:
-          type: string
-          description: Data version hash at last sync
-          maxLength: 64
-        ndx_source:
-          type: string
-          minLength: 1
-          description: community, netbox_labs, or both
-          maxLength: 20
-        update_available:
-          type: boolean
+        manufacturer:
+          oneOf:
+          - type: integer
+            format: int64
+          - $ref: '#/components/schemas/BriefManufacturerRequest'
         tags:
           type: array
           items:
@@ -252751,6 +260198,52 @@ components:
           nullable: true
         comments:
           type: string
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedTagRequest'
+        custom_fields:
+          type: object
+          additionalProperties: {}
+    PatchedWritableNDXImportRecordRequest:
+      type: object
+      description: Adds support for custom fields and tags.
+      properties:
+        ndx_id:
+          type: string
+          minLength: 1
+          description: Stable NDX identifier ({vendor_slug}/{slug})
+          maxLength: 255
+        ndx_manufacturer:
+          type: string
+          minLength: 1
+          maxLength: 255
+        ndx_model:
+          type: string
+          minLength: 1
+          maxLength: 255
+        ndx_vendor_slug:
+          type: string
+          minLength: 1
+          maxLength: 100
+        ndx_version:
+          type: string
+          description: Data version hash at last sync
+          maxLength: 64
+        ndx_source:
+          type: string
+          minLength: 1
+          description: community, netbox_labs, or both
+          maxLength: 20
+        update_available:
+          type: boolean
+        pinned_fields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: Fields NDX never writes. Must be fields NDX manages on this
+            type.
         tags:
           type: array
           items:
@@ -275222,6 +282715,57 @@ components:
       required:
       - manufacturer
       - model
+    WritableNDXImportRecordRequest:
+      type: object
+      description: Adds support for custom fields and tags.
+      properties:
+        ndx_id:
+          type: string
+          minLength: 1
+          description: Stable NDX identifier ({vendor_slug}/{slug})
+          maxLength: 255
+        ndx_manufacturer:
+          type: string
+          minLength: 1
+          maxLength: 255
+        ndx_model:
+          type: string
+          minLength: 1
+          maxLength: 255
+        ndx_vendor_slug:
+          type: string
+          minLength: 1
+          maxLength: 100
+        ndx_version:
+          type: string
+          description: Data version hash at last sync
+          maxLength: 64
+        ndx_source:
+          type: string
+          minLength: 1
+          description: community, netbox_labs, or both
+          maxLength: 20
+        update_available:
+          type: boolean
+        pinned_fields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          description: Fields NDX never writes. Must be fields NDX manages on this
+            type.
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/NestedTagRequest'
+        custom_fields:
+          type: object
+          additionalProperties: {}
+      required:
+      - ndx_id
+      - ndx_manufacturer
+      - ndx_model
+      - ndx_vendor_slug
     WritablePlatformRequest:
       type: object
       description: Base serializer class for models inheriting from NestedGroupModel.
